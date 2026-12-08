@@ -1,59 +1,86 @@
-# desafio--api_ibs-sistemas-backend
+# desafio_api_Ibs_sistemas_backend
 
-<h1>API para cadastrar pessoas e seus respectivos endereços</h1>
+REST API to register people and the addresses linked to them. Built with NestJS, Prisma and PostgreSQL, with JWT authentication, role based permissions, pagination, filters and Swagger documentation.
 
-<h3>Descrição da aplicação:</h3>
+## Tech stack
 
-<p>Esta API REST é responsável por cadastrar pessoas que podem ter muitos endereços associados. Nesta API, utilizei o PRISMA como ORM para fazer a interação com o banco de dados, utilização de postgresql como banco de dados, json web token para gerar tokens criptografados, dotenv para proporcionar a segurança dos dados sensíveis,bcrypt.js para executar o hash da senha  e nest.js como framework.
-</p>
+- Node.js and TypeScript
+- NestJS
+- Prisma ORM with PostgreSQL
+- Passport JWT for authentication
+- bcryptjs for password hashing
+- class-validator and class-transformer for request validation
+- Swagger for API documentation
+- Jest for tests
 
-<h2>Endpoints da API:</h2>
+## Features
 
-| Método | Endpoint       | Descrição                                     | Autenticação e Autorização               |
-| ------ | -------------- | --------------------------------------------- | ---------------------------------------- |
-| GET    | /people      | Retorna todos as pessoas cadastrados            | Apenas administradores                   |
-| GET    | /people/{id} | Retorna uma pessoa específicada pelo ID         | Admins e donos da conta                  |
-| POST   | /people     | Cadastra uma nova pessoa                         | Qualquer cliente, token não é necessário |
-| PATCH  | /people/{id} | Atualiza os dados de uma pessoa específico      | Admins e donos da conta                  |
-| DELETE | /people/{id} | Exclui uma pessoa pelo ID                       | Admins e donos da conta                  |
-| POST   | /login         | Gerar um token de autenticação                | qualquer cliente, token não é necessário |
-| GET   | /people/id/addresses | Retorna todos os endereços vinculados a uma pessoa | admin e Donos da conta                           |
-| POST   | /address      | Adiciona um novo endereço para uma pessoa       | Donos da conta                           |
-| GET    | /address       | Lista todos os endereços das pessoas            | Apenas administradores                   |
-| GET    | /address /{id} | Listar os endereços que pertencem a uma pessoa  | Admin e  donos da conta            |
-| DELETE | /address /{id} | Deletar o endereço que pertence a uma pessoa    | Admin e  donos da conta            |
-| PATCH  | /address/{id} | Atualizar o endreço que pertence a uma pessoa |   Admin e  donos da conta            |
+- People can register and log in.
+- Each person can have several addresses.
+- Admins can list all people and all addresses.
+- A person can only read, update or delete their own data and addresses, unless they are an admin.
+- On registration, the API returns the person's age and the number of days until their next birthday. If the registration happens on the birthday, a congratulation message is included.
+- List endpoints support pagination (`page` and `limit`).
+- People can be filtered by `sex` and `civilState`. Addresses can be filtered by `zipCode`, `neighborhood`, `city` and `state`.
 
-## Diagrama de Entidades e Relacionamentos:
+## API endpoints
+
+| Method | Endpoint | Description | Authentication and authorization |
+|---|---|---|---|
+| POST | /people | Register a new person | Public |
+| POST | /login | Generate an authentication token | Public |
+| GET | /people | List all people (paginated) | Admins only |
+| GET | /people/:id | Get one person by id | Admins and the account owner |
+| GET | /people/:id/addresses | List the addresses of a person | Admins and the account owner |
+| PATCH | /people/:id | Update a person | Admins and the account owner |
+| DELETE | /people/:id | Delete a person | Admins and the account owner |
+| POST | /addresses | Add an address to the logged in person | Authenticated users |
+| GET | /addresses | List all addresses (paginated) | Admins only |
+| GET | /addresses/:id | Get one address | Admins and the owner of the address |
+| PATCH | /addresses/:id | Update an address | Admins and the owner of the address |
+| DELETE | /addresses/:id | Delete an address | Admins and the owner of the address |
+
+## Business rules
+
+- Two people cannot register with the same email (returns a conflict error).
+- Passwords are hashed with bcryptjs.
+- Protected routes expect the token as a Bearer token in the `Authorization` header.
+- Deleting a person also deletes their addresses (cascade delete).
+
+## Entity relationship diagram
 
 ![DER](./derIBS.png)
 
-<h2>Algumas regras de negócio:</h2>
-<ul>
-<li>Pessoas não podem ser cadastrados com o mesmo e-mail</li>
-<li>Esta API possui paginação</li>
-<li>Quando um usuário é cadastrado, calcula-se a sua idade e quanto tempo falta para o próximo aniversário</li>
-<li>Caso seja o aniversário,uma mensagem de parábens ira acontecer</li>
-<li>Esta API possui autenticação e permissão</li>
-<li>Esta API possui filtros de sexo,estado cívil, cidade, CEP e bairro. </li>
-</ul>
+## Getting started
 
-<h2>Passos para a API rodar:</h2>
+Prerequisites: Node.js and a PostgreSQL database.
 
-<ul>
-<li>Clone o repositório de forma local</li>
-<li>Utilize o comando npm install para instalar todas as dependências</li>
-<li>Utilize o comando npx prisma migrate para rodar as migrações </li>
-<li>Utilize o npm run build</li>
-<li>Para rodar o servidor, utilize o npm run start:dev</li>
-<li>Para um melhor entendimento a respeito da API e de cada rota, acesse a documentação em https://desafio-api-ibs-sistemas-backend-1.onrender.com/api#/.
-<li>Link do deploy: https://desafio-api-ibs-sistemas-backend-1.onrender.com//</li>
-</ul>
+```bash
+git clone https://github.com/bervalim/desafio_api_Ibs_sistemas_backend.git
+cd desafio_api_Ibs_sistemas_backend
+npm install
+```
 
-## Contato
+Create a `.env` file with the variables read by the code:
 
-<p>Alguma dúvida sobre o projeto ou deseja contribuir de alguma forma?</p>
-- bernardogvalim@gmail.com
-- https://www.linkedin.com/in/bernardo-valim/
-</html>
+```
+DATABASE_URL=postgres://<username>:<password>@<host>:<port>/<database>
+SECRET_KEY=jwt_secret_key
+```
 
+Apply the migrations, build and start the server:
+
+```bash
+npx prisma migrate dev
+npm run build
+npm run start:dev
+```
+
+The server listens on port 3000. The Swagger documentation is available at `http://localhost:3000/api`.
+
+## Tests
+
+```bash
+npm run test
+npm run test:e2e
+```
